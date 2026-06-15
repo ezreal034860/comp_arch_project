@@ -71,11 +71,51 @@ chmod +x run_experiment.sh
 ```
 输出结果： 日志将保存至 results_*/stress/ 目录下，并自动生成极端压测对比图 comparison_stress.png 。
 
+### 实验三：CNN 卷积层访存对比 (Convolution Memory Trace)
+
+使用 `gen_conv_trace.py` 分析式生成 CNN 卷积层的 DRAM 访存轨迹，对比 HBM2 与 DDR4 在真实卷积访存模式下的表现。
+
+**实现模式：**
+- `tiled`（默认）：分块卷积 DRAM 流量模型，匹配 GPU/加速器 on-chip tiling
+- `direct`：朴素逐元素 direct conv（仅适用于小层，如 `small_conv`）
+- `im2col`：im2col 展开 + GEMM 访存模式
+
+**预设层配置**（见 `configs/cnn_layers.json`）：
+- `small_conv` — 快速冒烟测试（8→16, 3×3, 32×32）
+- `resnet_conv1` — ResNet-50 第一层（3→64, 7×7, 224×224）
+- `resnet_conv3_1` — ResNet-50 conv3_1（256→256, 3×3, 56×56）
+- `vgg_conv3_1` — VGG 卷积块（128→256, 3×3, 56×56）
+- `alexnet_conv1` — AlexNet 第一层（3→96, 11×11, 227×227）
+
+运行命令：
+```bash
+# 快速测试
+./run_experiment.sh conv small_conv
+
+# ResNet 第一层，默认 tiled 模式
+./run_experiment.sh conv resnet_conv1
+
+# 指定实现模式
+./run_experiment.sh conv resnet_conv3_1 tiled
+./run_experiment.sh conv small_conv im2col
+```
+
+手动生成 trace：
+```bash
+python3 gen_conv_trace.py --preset resnet_conv1 --impl tiled
+python3 gen_conv_trace.py --cin 16 --cout 32 --h 64 --w 64 --kh 3 --kw 3 --impl direct --name my_conv
+```
+
+输出结果保存在 `results_*/conv_<preset>_<impl>/`，图表包含延迟、功耗、带宽，以及 Row Buffer 命中率、Activation 命令数、总能耗等 CNN 相关指标。
+
 ## 📁 项目结构
 ```Plaintext
 comp_arch_project/
 ├── DRAMSim3/               # 内存模拟器源码及配置文件 (DDR4_8Gb_x8_2400.ini, HBM2_8Gb_x128.ini)
-├── gen_trace.py            # Python 内存轨迹生成脚本 (支持矩阵乘法)
+├── configs/
+│   └── cnn_layers.json     # CNN 卷积层 benchmark 预设参数
+├── gen_trace.py            # Python 线性流内存轨迹生成脚本
+├── gen_conv_trace.py       # CNN 卷积层分析式 DRAM 轨迹生成脚本
 ├── plot_results.py         # 自动化 JSON 日志解析与多子图数据可视化脚本
 ├── run_experiment.sh       # 端到端自动化实验工作流脚本
 ├── results_ddr4/           # DDR4 基准测试日志及图表输出目录

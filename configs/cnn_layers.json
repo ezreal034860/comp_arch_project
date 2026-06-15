@@ -1,0 +1,32 @@
+{
+  "alexnet_conv1": {
+    "description": "AlexNet first conv: 3->96, 11x11, stride 4",
+    "n": 1, "cin": 3, "cout": 96, "h": 227, "w": 227,
+    "kh": 11, "kw": 11, "stride": 4, "pad": 0,
+    "tile_oh": 14, "tile_ow": 14, "tile_co": 32, "tile_ci": 3
+  },
+  "resnet_conv1": {
+    "description": "ResNet-50 conv1: 3->64, 7x7, stride 2, pad 3",
+    "n": 1, "cin": 3, "cout": 64, "h": 224, "w": 224,
+    "kh": 7, "kw": 7, "stride": 2, "pad": 3,
+    "tile_oh": 16, "tile_ow": 16, "tile_co": 32, "tile_ci": 3
+  },
+  "resnet_conv3_1": {
+    "description": "ResNet-50 conv3_1: 256->256, 3x3, 56x56 feature map",
+    "n": 1, "cin": 256, "cout": 256, "h": 56, "w": 56,
+    "kh": 3, "kw": 3, "stride": 1, "pad": 1,
+    "tile_oh": 16, "tile_ow": 16, "tile_co": 32, "tile_ci": 32
+  },
+  "vgg_conv3_1": {
+    "description": "VGG conv block: 128->256, 3x3, 56x56",
+    "n": 1, "cin": 128, "cout": 256, "h": 56, "w": 56,
+    "kh": 3, "kw": 3, "stride": 1, "pad": 1,
+    "tile_oh": 16, "tile_ow": 16, "tile_co": 32, "tile_ci": 32
+  },
+  "small_conv": {
+    "description": "Small conv for quick smoke test: 8->16, 3x3, 32x32",
+    "n": 1, "cin": 8, "cout": 16, "h": 32, "w": 32,
+    "kh": 3, "kw": 3, "stride": 1, "pad": 1,
+    "tile_oh": 16, "tile_ow": 16, "tile_co": 16, "tile_ci": 8
+  }
+}
